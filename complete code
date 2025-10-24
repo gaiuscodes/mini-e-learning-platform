@@ -1,0 +1,587 @@
+import React, { useState, useEffect } from 'react';
+import { BookOpen, CheckCircle, Clock, Users, Award, LogOut, User, Star, Play, FileText } from 'lucide-react';
+
+const coursesData = [
+  {
+    id: 1,
+    title: "Web Development Fundamentals",
+    description: "Master the basics of HTML, CSS, and JavaScript to build modern websites from scratch.",
+    fullDescription: "This comprehensive course will take you from beginner to confident web developer. Learn the fundamental building blocks of the web including semantic HTML5, modern CSS3 with Flexbox and Grid, and JavaScript ES6+. Build real-world projects and create your own portfolio website.",
+    instructor: "Sarah Johnson",
+    instructorTitle: "Senior Frontend Developer",
+    duration: "8 weeks",
+    students: 1250,
+    rating: 4.8,
+    level: "Beginner",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=250&fit=crop",
+    modules: [
+      "HTML Basics & Semantic Elements",
+      "CSS Styling & Layouts",
+      "JavaScript Essentials & DOM Manipulation",
+      "Responsive Design & Mobile-First Approach",
+      "Final Project: Portfolio Website"
+    ],
+    skills: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "Git"],
+    price: "$49"
+  },
+  {
+    id: 2,
+    title: "Python for Data Science",
+    description: "Learn Python programming and data analysis with pandas, NumPy, and visualization libraries.",
+    fullDescription: "Dive into the world of data science with Python. Master essential libraries like pandas for data manipulation, NumPy for numerical computing, and Matplotlib/Seaborn for data visualization. Work with real datasets and learn statistical analysis techniques used by professional data scientists.",
+    instructor: "Dr. Michael Chen",
+    instructorTitle: "Data Science Lead",
+    duration: "10 weeks",
+    students: 980,
+    rating: 4.9,
+    level: "Intermediate",
+    image: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=400&h=250&fit=crop",
+    modules: [
+      "Python Basics & Programming Fundamentals",
+      "NumPy & Pandas for Data Manipulation",
+      "Data Visualization with Matplotlib & Seaborn",
+      "Statistical Analysis & Hypothesis Testing",
+      "Machine Learning Introduction with Scikit-learn"
+    ],
+    skills: ["Python", "Pandas", "NumPy", "Data Visualization", "Statistics"],
+    price: "$79"
+  },
+  {
+    id: 3,
+    title: "Digital Marketing Mastery",
+    description: "Comprehensive guide to SEO, social media marketing, content strategy, and analytics.",
+    fullDescription: "Become a digital marketing expert with this all-encompassing course. Learn search engine optimization (SEO), social media marketing strategies, content creation and distribution, email marketing campaigns, and how to measure ROI with analytics tools. Perfect for entrepreneurs and marketing professionals.",
+    instructor: "Emma Rodriguez",
+    instructorTitle: "Marketing Strategist",
+    duration: "6 weeks",
+    students: 1540,
+    rating: 4.7,
+    level: "Beginner",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop",
+    modules: [
+      "SEO Fundamentals & Keyword Research",
+      "Social Media Strategy & Platform Management",
+      "Content Marketing & Copywriting",
+      "Email Campaigns & Automation",
+      "Analytics, Metrics & ROI Tracking"
+    ],
+    skills: ["SEO", "Social Media", "Content Strategy", "Google Analytics", "Email Marketing"],
+    price: "$59"
+  },
+  {
+    id: 4,
+    title: "UX/UI Design Principles",
+    description: "Create beautiful and functional user experiences with modern design tools and techniques.",
+    fullDescription: "Learn the art and science of user experience and interface design. Understand design thinking methodology, conduct user research, create wireframes and prototypes, and perform usability testing. Master industry-standard tools like Figma and Adobe XD while building a professional design portfolio.",
+    instructor: "Alex Thompson",
+    instructorTitle: "Lead UX Designer",
+    duration: "7 weeks",
+    students: 870,
+    rating: 4.8,
+    level: "Intermediate",
+    image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=250&fit=crop",
+    modules: [
+      "Design Thinking & User-Centered Design",
+      "User Research & Personas",
+      "Wireframing & Information Architecture",
+      "Prototyping & Interactive Design",
+      "Usability Testing & Iteration"
+    ],
+    skills: ["Figma", "User Research", "Prototyping", "Design Systems", "Accessibility"],
+    price: "$69"
+  },
+  {
+    id: 5,
+    title: "Mobile App Development with React Native",
+    description: "Build cross-platform mobile applications for iOS and Android using React Native.",
+    fullDescription: "Create native mobile applications using JavaScript and React. Learn to build, test, and deploy apps for both iOS and Android platforms from a single codebase. Cover navigation, state management, API integration, and publishing to app stores.",
+    instructor: "James Liu",
+    instructorTitle: "Mobile Architect",
+    duration: "9 weeks",
+    students: 756,
+    rating: 4.6,
+    level: "Advanced",
+    image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=250&fit=crop",
+    modules: [
+      "React Native Fundamentals & Setup",
+      "Components & Styling",
+      "Navigation & Routing",
+      "State Management with Redux",
+      "API Integration & Publishing"
+    ],
+    skills: ["React Native", "JavaScript", "Redux", "Mobile Development", "API Integration"],
+    price: "$89"
+  },
+  {
+    id: 6,
+    title: "Cloud Computing with AWS",
+    description: "Master Amazon Web Services and learn to build scalable cloud infrastructure.",
+    fullDescription: "Comprehensive AWS training covering compute, storage, databases, networking, and security. Learn to design and deploy scalable, fault-tolerant systems on AWS. Prepare for AWS certification while building real-world cloud solutions.",
+    instructor: "Rachel Kumar",
+    instructorTitle: "Cloud Solutions Architect",
+    duration: "8 weeks",
+    students: 892,
+    rating: 4.9,
+    level: "Intermediate",
+    image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=250&fit=crop",
+    modules: [
+      "AWS Core Services & Architecture",
+      "EC2, S3 & Storage Solutions",
+      "Databases: RDS, DynamoDB & More",
+      "Networking & Security Best Practices",
+      "DevOps: CI/CD with AWS"
+    ],
+    skills: ["AWS", "Cloud Architecture", "DevOps", "Networking", "Security"],
+    price: "$99"
+  }
+];
+
+export default function ELearningPlatform() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [showAuth, setShowAuth] = useState(false);
+  const [isLogin, setIsLogin] = useState(true);
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [completedCourses, setCompletedCourses] = useState([]);
+  const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
+  const [filterLevel, setFilterLevel] = useState('All');
+
+  useEffect(() => {
+    const savedUser = sessionStorage.getItem('elearning_user');
+    const savedCompleted = sessionStorage.getItem('elearning_completed');
+    if (savedUser) {
+      setCurrentUser(JSON.parse(savedUser));
+      setCompletedCourses(JSON.parse(savedCompleted || '[]'));
+    }
+  }, []);
+
+  const handleAuth = () => {
+    if (authForm.email && authForm.password) {
+      if (isLogin) {
+        const user = { email: authForm.email, name: authForm.email.split('@')[0] };
+        setCurrentUser(user);
+        sessionStorage.setItem('elearning_user', JSON.stringify(user));
+        setShowAuth(false);
+      } else {
+        if (authForm.name) {
+          const user = { email: authForm.email, name: authForm.name };
+          setCurrentUser(user);
+          sessionStorage.setItem('elearning_user', JSON.stringify(user));
+          setShowAuth(false);
+        }
+      }
+      setAuthForm({ name: '', email: '', password: '' });
+    }
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setCompletedCourses([]);
+    sessionStorage.removeItem('elearning_user');
+    sessionStorage.removeItem('elearning_completed');
+    setSelectedCourse(null);
+  };
+
+  const toggleCourseCompletion = (courseId) => {
+    if (!currentUser) {
+      setShowAuth(true);
+      return;
+    }
+    
+    const newCompleted = completedCourses.includes(courseId)
+      ? completedCourses.filter(id => id !== courseId)
+      : [...completedCourses, courseId];
+    
+    setCompletedCourses(newCompleted);
+    sessionStorage.setItem('elearning_completed', JSON.stringify(newCompleted));
+  };
+
+  const getLevelColor = (level) => {
+    switch(level) {
+      case 'Beginner': return 'bg-green-100 text-green-700';
+      case 'Intermediate': return 'bg-blue-100 text-blue-700';
+      case 'Advanced': return 'bg-purple-100 text-purple-700';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const filteredCourses = filterLevel === 'All' 
+    ? coursesData 
+    : coursesData.filter(course => course.level === filterLevel);
+
+  if (showAuth) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md transform transition-all">
+          <div className="text-center mb-6">
+            <div className="inline-block p-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full mb-4 shadow-lg">
+              <BookOpen className="w-8 h-8 text-white" />
+            </div>
+            <h2 className="text-3xl font-bold text-gray-800">
+              {isLogin ? 'Welcome Back' : 'Create Account'}
+            </h2>
+            <p className="text-gray-600 mt-2">
+              {isLogin ? 'Sign in to continue learning' : 'Start your learning journey today'}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {!isLogin && (
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                <input
+                  type="text"
+                  value={authForm.name}
+                  onChange={(e) => setAuthForm({...authForm, name: e.target.value})}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  placeholder="John Doe"
+                />
+              </div>
+            )}
+            
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+              <input
+                type="email"
+                value={authForm.email}
+                onChange={(e) => setAuthForm({...authForm, email: e.target.value})}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                placeholder="your@email.com"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+              <input
+                type="password"
+                value={authForm.password}
+                onChange={(e) => setAuthForm({...authForm, password: e.target.value})}
+                onKeyPress={(e) => e.key === 'Enter' && handleAuth()}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button
+              onClick={handleAuth}
+              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
+              {isLogin ? 'Sign In' : 'Create Account'}
+            </button>
+          </div>
+
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => setIsLogin(!isLogin)}
+              className="text-indigo-600 hover:text-indigo-700 text-sm font-medium hover:underline transition-all"
+            >
+              {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+            </button>
+          </div>
+
+          <button
+            onClick={() => setShowAuth(false)}
+            className="mt-4 w-full text-gray-600 hover:text-gray-800 text-sm font-medium hover:bg-gray-50 py-2 rounded-lg transition-all"
+          >
+            Continue as guest
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (selectedCourse) {
+    const course = coursesData.find(c => c.id === selectedCourse);
+    const isCompleted = completedCourses.includes(course.id);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <nav className="bg-white shadow-md border-b sticky top-0 z-50">
+          <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <button
+              onClick={() => setSelectedCourse(null)}
+              className="text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-2 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-all transform hover:scale-105"
+            >
+              ← Back to Courses
+            </button>
+            {currentUser && (
+              <div className="flex items-center gap-4">
+                <span className="text-gray-700 font-medium">Welcome, {currentUser.name}</span>
+                <button
+                  onClick={handleLogout}
+                  className="text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-all transform hover:scale-110"
+                  title="Logout"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
+        </nav>
+
+        <div className="max-w-5xl mx-auto px-4 py-8">
+          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div className="relative">
+              <img src={course.image} alt={course.title} className="w-full h-80 object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+              <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+                <span className={`inline-block px-4 py-1 rounded-full text-sm font-semibold mb-4 ${getLevelColor(course.level)}`}>
+                  {course.level}
+                </span>
+                <h1 className="text-4xl font-bold mb-2">{course.title}</h1>
+                <div className="flex items-center gap-4 text-sm">
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span>{course.rating}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Users className="w-4 h-4" />
+                    <span>{course.students.toLocaleString()} students</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    <span>{course.duration}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-8">
+              {isCompleted && (
+                <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                  <div>
+                    <p className="font-bold text-green-800">Course Completed!</p>
+                    <p className="text-sm text-green-600">Great job finishing this course</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-800 mb-4">About This Course</h2>
+                <p className="text-gray-600 text-lg leading-relaxed">{course.fullDescription}</p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6 mb-8">
+                <div className="bg-indigo-50 rounded-xl p-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <User className="w-6 h-6 text-indigo-600" />
+                    <div>
+                      <p className="text-sm text-gray-600">Instructor</p>
+                      <p className="font-bold text-gray-800">{course.instructor}</p>
+                      <p className="text-xs text-gray-500">{course.instructorTitle}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-purple-50 rounded-xl p-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <Award className="w-6 h-6 text-purple-600" />
+                    <div>
+                      <p className="text-sm text-gray-600">Course Price</p>
+                      <p className="font-bold text-2xl text-gray-800">{course.price}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-8">
+                <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <FileText className="w-6 h-6 text-indigo-600" />
+                  Course Curriculum
+                </h3>
+                <div className="space-y-3">
+                  {course.modules.map((module, index) => (
+                    <div key={index} className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all transform hover:scale-102 cursor-pointer">
+                      <div className="w-10 h-10 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0 shadow-md">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <span className="text-gray-800 font-medium">{module}</span>
+                      </div>
+                      <Play className="w-5 h-5 text-gray-400" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-8">
+                <h3 className="text-xl font-bold text-gray-800 mb-4">Skills You'll Learn</h3>
+                <div className="flex flex-wrap gap-2">
+                  {course.skills.map((skill, index) => (
+                    <span key={index} className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium hover:bg-indigo-200 transition-all">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => toggleCourseCompletion(course.id)}
+                  className={`flex-1 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 ${
+                    isCompleted
+                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700'
+                  }`}
+                >
+                  {isCompleted ? (
+                    <>
+                      <CheckCircle className="w-6 h-6" />
+                      Completed
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-6 h-6" />
+                      Start Learning
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <nav className="bg-white shadow-md border-b sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg shadow-lg">
+              <BookOpen className="w-8 h-8 text-white" />
+            </div>
+            <span className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">LearnHub</span>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            {currentUser ? (
+              <>
+                <div className="flex items-center gap-2 bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-2 rounded-full border border-green-200">
+                  <Award className="w-5 h-5 text-green-600" />
+                  <span className="text-sm font-semibold text-gray-700">
+                    {completedCourses.length} completed
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-2 rounded-full border border-indigo-200">
+                  <User className="w-5 h-5 text-indigo-600" />
+                  <span className="font-semibold text-gray-800">{currentUser.name}</span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-all transform hover:scale-110"
+                  title="Logout"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setShowAuth(true)}
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2 rounded-full font-semibold hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all shadow-lg hover:shadow-xl"
+              >
+                Sign In
+              </button>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
+            Expand Your Knowledge
+          </h1>
+          <p className="text-gray-600 text-xl max-w-2xl mx-auto">
+            Choose from our curated collection of courses and start your learning journey today
+          </p>
+        </div>
+
+        <div className="flex justify-center gap-3 mb-8">
+          {['All', 'Beginner', 'Intermediate', 'Advanced'].map(level => (
+            <button
+              key={level}
+              onClick={() => setFilterLevel(level)}
+              className={`px-6 py-2 rounded-full font-semibold transition-all transform hover:scale-105 ${
+                filterLevel === level
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg'
+                  : 'bg-white text-gray-700 hover:bg-gray-50 shadow-md'
+              }`}
+            >
+              {level}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCourses.map((course) => {
+            const isCompleted = completedCourses.includes(course.id);
+            
+            return (
+              <div
+                key={course.id}
+                className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all cursor-pointer transform hover:-translate-y-2 duration-300"
+                onClick={() => setSelectedCourse(course.id)}
+              >
+                <div className="relative">
+                  <img src={course.image} alt={course.title} className="w-full h-48 object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                  {isCompleted && (
+                    <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1 shadow-lg animate-pulse">
+                      <CheckCircle className="w-4 h-4" />
+                      Completed
+                    </div>
+                  )}
+                  <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold ${getLevelColor(course.level)} shadow-md`}>
+                    {course.level}
+                  </span>
+                  <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-sm font-semibold bg-black/40 px-2 py-1 rounded">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span>{course.rating}</span>
+                  </div>
+                </div>
+                
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-gray-800 mb-2 hover:text-indigo-600 transition-colors">{course.title}</h3>
+                  <p className="text-gray-600 mb-4 text-sm line-clamp-2">{course.description}</p>
+                  
+                  <div className="flex items-center justify-between text-sm text-gray-600 mb-4 pb-4 border-b">
+                    <div className="flex items-center gap-1">
+                      <User className="w-4 h-4 text-indigo-600" />
+                      <span className="font-medium">{course.instructor}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-4 h-4 text-purple-600" />
+                      <span className="font-medium">{course.duration}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-sm text-gray-600">
+                      <Users className="w-4 h-4" />
+                      <span>{course.students.toLocaleString()} students</span>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCourseCompletion(course.id);
+                      }}
+                      className={`px-4 py-2 rounded-lg font-bold text-sm transition-all transform hover:scale-110 shadow-md hover:shadow-lg ${
+                        isCompleted
+                          ? 'bg-green-500 text-white hover:bg-green-600'
+                          : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700'
+                      }`}
+                    >
+                      {isCompleted ? 'Completed' : 'Enroll Now'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
